@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { DateTime } from 'luxon';
 
 // The E2E run gets its own API port, web port and database, so it never touches the
@@ -18,4 +19,10 @@ export function futureDate(isoWeekday: number, weeksAhead = 2, timeZone = 'Ameri
   const startOfThisWeek = DateTime.now().setZone(timeZone).startOf('week');
 
   return startOfThisWeek.plus({ weeks: weeksAhead, days: isoWeekday - 1 }).toISODate()!;
+}
+
+/** On the slots page: show one specialty's open slots on one date. */
+export async function filterSlots(page: Page, specialty: string, date: string) {
+  await page.getByLabel('Specialty').selectOption(specialty);
+  await page.getByLabel('Date').fill(date);
 }

@@ -19,7 +19,9 @@ const AdminRoutes = lazy(() => import('../admin/AdminRoutes'));
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+      {/* No transitions: the slot filters are form inputs backed by the URL, and a deferred
+          URL update would briefly show the old value (and the old results) after each change. */}
+      <BrowserRouter basename={import.meta.env.BASE_URL} useTransitions={false}>
         <AuthProvider>
           <AnnouncerProvider>
             <Routes>

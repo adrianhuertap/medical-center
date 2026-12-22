@@ -1,0 +1,8 @@
+.outcome {
+  margin-block-end: var(--space-6);
+}
+
+.count {
+  margin: 0 0 var(--space-5);
+  color: var(--color-ink-muted);
+}

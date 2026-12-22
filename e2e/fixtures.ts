@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 import type {
+  AdminAppointmentDto,
   AdminAppointmentsQuery,
   AdminAppointmentsResponse,
   AppointmentDto,
@@ -10,6 +11,7 @@ import type {
   AvailableSlotsResponse,
   LoginResponse,
   MyAppointmentsResponse,
+  SlotDto,
 } from '@mc/shared';
 import { DEMO_PASSWORD, E2E_API_URL, E2E_DATABASE_URL } from './helpers';
 
@@ -19,13 +21,16 @@ const repositoryRoot = path.resolve(import.meta.dirname, '..');
 // token is a neutral way to read open slots.
 const AVAILABILITY_READER_EMAIL = 'patient4@clinic.test';
 
-/** Talks to the E2E API directly, to arrange data or check results without the UI. */
+/**
+ * Talks to the E2E API directly, to arrange data or check results without the UI. The list
+ * methods return the list itself (not the response envelope with the clinic time zone).
+ */
 export interface ApiHelper {
   token(email: string): Promise<string>;
   book(email: string, slotId: string): Promise<AppointmentDto>;
-  available(query: AvailableSlotsQuery): Promise<AvailableSlotsResponse>;
-  appointmentsFor(email: string): Promise<MyAppointmentsResponse>;
-  adminAppointments(query: AdminAppointmentsQuery): Promise<AdminAppointmentsResponse>;
+  available(query: AvailableSlotsQuery): Promise<SlotDto[]>;
+  appointmentsFor(email: string): Promise<AppointmentDto[]>;
+  adminAppointments(query: AdminAppointmentsQuery): Promise<AdminAppointmentDto[]>;
 }
 
 interface Fixtures {
@@ -89,22 +94,35 @@ function createApiHelper(request: APIRequestContext): ApiHelper {
       return readJson<AppointmentDto>(response);
     },
 
-    available: (query) =>
-      authorizedGet<AvailableSlotsResponse>(
+    async available(query) {
+      const response = await authorizedGet<AvailableSlotsResponse>(
         AVAILABILITY_READER_EMAIL,
         '/api/slots/available',
         query,
-      ),
+      );
 
-    appointmentsFor: (email) =>
-      authorizedGet<MyAppointmentsResponse>(email, '/api/me/appointments', {}),
+      return response.slots;
+    },
 
-    adminAppointments: (query) =>
-      authorizedGet<AdminAppointmentsResponse>(
+    async appointmentsFor(email) {
+      const response = await authorizedGet<MyAppointmentsResponse>(
+        email,
+        '/api/me/appointments',
+        {},
+      );
+
+      return response.appointments;
+    },
+
+    async adminAppointments(query) {
+      const response = await authorizedGet<AdminAppointmentsResponse>(
         'admin@clinic.test',
         '/api/admin/appointments',
         query,
-      ),
+      );
+
+      return response.appointments;
+    },
   };
 }
 

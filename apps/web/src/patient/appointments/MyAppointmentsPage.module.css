@@ -1,0 +1,59 @@
+.list {
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--color-ink);
+  list-style: none;
+}
+
+/* Same ruled rows as the slot list: time in the margin column, details beside it. */
+.item {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  min-block-size: 3.75rem;
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.time {
+  display: grid;
+  align-content: center;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-inline-end: 1px solid var(--color-rule);
+  white-space: nowrap;
+}
+
+.startTime {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.endTime {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.details {
+  display: grid;
+  align-content: center;
+  padding: var(--space-2) var(--space-4);
+}
+
+.doctor {
+  font-weight: 700;
+}
+
+.date {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 32rem) {
+  .item {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+  }
+
+  .time {
+    padding-inline-end: var(--space-3);
+  }
+}

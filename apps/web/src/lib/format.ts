@@ -11,6 +11,11 @@ export function formatTime(iso: string, timeZone: string): string {
   }).format(new Date(iso));
 }
 
+/** "09:00–10:00": a slot's start and end in the given time zone. */
+export function formatTimeRange(startsAt: string, endsAt: string, timeZone: string): string {
+  return `${formatTime(startsAt, timeZone)}–${formatTime(endsAt, timeZone)}`;
+}
+
 /** "Monday, January 4, 2027" for a clinic-local date (YYYY-MM-DD). */
 export function formatDateHeading(localDate: string): string {
   // The date is already clinic-local; formatting midnight UTC in UTC keeps the same day.
