@@ -9,8 +9,8 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/auth/login',
     {
-      // Slows down password guessing: 10 attempts per minute per client.
-      config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+      // Slows down password guessing: a few attempts per minute per client (10 by default).
+      config: { rateLimit: { max: app.config.loginAttemptsPerMinute, timeWindow: '1 minute' } },
       schema: {
         tags: ['auth'],
         summary: 'Log in with email and password',

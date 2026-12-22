@@ -1,0 +1,72 @@
+/* The login page is the cover of the appointment book: a ruled page with the form on it. */
+.page {
+  min-block-size: 100vh;
+  background-color: var(--color-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2.5rem - 1px),
+    rgb(202 213 230 / 55%) calc(2.5rem - 1px),
+    rgb(202 213 230 / 55%) 2.5rem
+  );
+}
+
+/* Same left edge as the content of the logged-in pages. */
+.column {
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-6) var(--page-gutter) var(--space-10);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.panel {
+  max-inline-size: 26rem;
+  margin-block-start: clamp(var(--space-8), 12vh, 7.5rem);
+  padding: var(--space-8);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-3xl);
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--color-ink-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  margin-block-start: var(--space-6);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Always in the page (empty until needed), so screen readers announce the text when it appears. */
+.wakingUp {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 30rem) {
+  .panel {
+    padding: var(--space-6) var(--space-5);
+  }
+}

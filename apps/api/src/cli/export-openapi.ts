@@ -16,6 +16,7 @@ const app = await buildApp({
     clinicTimeZone: 'America/New_York',
     port: 0,
     logLevel: 'silent',
+    loginAttemptsPerMinute: 10,
   },
 });
 

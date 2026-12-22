@@ -7,6 +7,7 @@ export interface Config {
   clinicTimeZone: string;
   port: number;
   logLevel: string;
+  loginAttemptsPerMinute: number;
 }
 
 const DEFAULT_CORS_ORIGINS = 'http://localhost:5173,http://localhost:4173,http://localhost:5174';
@@ -36,6 +37,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(`PORT must be a positive integer, got: ${env.PORT}`);
   }
 
+  const loginAttemptsPerMinute = Number(env.LOGIN_ATTEMPTS_PER_MINUTE ?? 10);
+  if (!Number.isInteger(loginAttemptsPerMinute) || loginAttemptsPerMinute <= 0) {
+    throw new Error(
+      `LOGIN_ATTEMPTS_PER_MINUTE must be a positive integer, got: ${env.LOGIN_ATTEMPTS_PER_MINUTE}`,
+    );
+  }
+
   return {
     databaseUrl: env.DATABASE_URL as string,
     jwtSecret: env.JWT_SECRET as string,
@@ -46,5 +54,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     clinicTimeZone,
     port,
     logLevel: env.LOG_LEVEL ?? 'info',
+    loginAttemptsPerMinute,
   };
 }

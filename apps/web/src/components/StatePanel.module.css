@@ -1,0 +1,28 @@
+/* The empty and error states share one shape: a bordered block in the content column. */
+.panel {
+  max-inline-size: 36rem;
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.error {
+  border-color: var(--color-red-pen);
+  border-inline-start-width: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.body {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.action {
+  margin-block-start: var(--space-4);
+}
