@@ -1,3 +1,4 @@
+import type { SlotDto } from '@mc/shared';
 import type { Page } from '@playwright/test';
 import { DateTime } from 'luxon';
 
@@ -25,4 +26,12 @@ export function futureDate(isoWeekday: number, weeksAhead = 2, timeZone = 'Ameri
 export async function filterSlots(page: Page, specialty: string, date: string) {
   await page.getByLabel('Specialty').selectOption(specialty);
   await page.getByLabel('Date').fill(date);
+}
+
+/** How the app writes a slot's day and start time: "Monday, January 4, 2027" and "08:00". */
+export function slotLabels(slot: SlotDto, timeZone = 'America/New_York') {
+  return {
+    date: DateTime.fromISO(slot.localDate, { locale: 'en-US' }).toFormat('cccc, LLLL d, yyyy'),
+    time: DateTime.fromISO(slot.startsAt).setZone(timeZone).toFormat('HH:mm'),
+  };
 }

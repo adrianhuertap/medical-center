@@ -1,0 +1,16 @@
+.question {
+  margin: 0;
+  font-weight: 700;
+}
+
+.consequence {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--color-ink-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
