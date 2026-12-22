@@ -95,7 +95,8 @@ export const BookRequest = z.object({ slotId: Id });
 export type BookRequest = z.infer<typeof BookRequest>;
 
 /** The browser creates one key per booking attempt and resends it on every retry. */
-export const IdempotencyHeaders = z.object({ 'idempotency-key': Id });
+// Loose: a request always carries other headers (Authorization, Content-Type, …) to keep.
+export const IdempotencyHeaders = z.looseObject({ 'idempotency-key': Id });
 export type IdempotencyHeaders = z.infer<typeof IdempotencyHeaders>;
 
 export const AppointmentDto = z.object({
