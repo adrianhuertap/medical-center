@@ -5,3 +5,4 @@ test-results
 apps/api/drizzle
 docs/superpowers
 package-lock.json
+.superpowers

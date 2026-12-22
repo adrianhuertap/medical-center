@@ -11,7 +11,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "setup": "docker compose up -d --wait db && npm run db:migrate -w @mc/api && npm run db:seed -w @mc/api",
+    "setup": "node scripts/ensure-env.mjs && docker compose up -d --wait db && npm run db:migrate -w @mc/api && npm run db:seed -w @mc/api",
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @mc/api\" \"npm run dev -w @mc/web\"",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
