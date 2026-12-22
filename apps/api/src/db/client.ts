@@ -9,8 +9,8 @@ import * as schema from './schema';
  */
 export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;
 
-export function createDb(url: string, opts: { max?: number } = {}): { db: Db; pool: pg.Pool } {
-  const pool = new pg.Pool({ connectionString: url, max: opts.max ?? 10 });
+export function createDb(url: string, options: { max?: number } = {}): { db: Db; pool: pg.Pool } {
+  const pool = new pg.Pool({ connectionString: url, max: options.max ?? 10 });
   const db = drizzle({ client: pool, schema });
   return { db, pool };
 }

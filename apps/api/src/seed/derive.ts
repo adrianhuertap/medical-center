@@ -48,33 +48,36 @@ export function loadSeedFile(): SeedFile {
  */
 export function deriveDoctorSeeds(file: SeedFile): DoctorSeed[] {
   return file.doctors.map((doctor) => {
-    const label = `${doctor.id} (${doctor.name})`;
-    const hours = SHIFT_HOURS[doctor.shift];
-    if (!hours) throw new Error(`Seed doctor ${label} has an unknown shift: ${doctor.shift}`);
-    const slotsPerDay = hours.end - hours.start;
+    const doctorLabel = `${doctor.id} (${doctor.name})`;
+    const shiftHours = SHIFT_HOURS[doctor.shift];
+    if (!shiftHours)
+      throw new Error(`Seed doctor ${doctorLabel} has an unknown shift: ${doctor.shift}`);
+    const slotsPerDay = shiftHours.end - shiftHours.start;
 
-    const perDay = new Map<string, number>();
+    const slotCountByDate = new Map<string, number>();
     for (const slot of file.slots) {
       if (slot.doctorId !== doctor.id) continue;
       if (slot.shift !== doctor.shift) {
         throw new Error(
-          `Seed doctor ${label}: slot ${slot.id} is ${slot.shift} but the doctor works ${doctor.shift}`,
+          `Seed doctor ${doctorLabel}: slot ${slot.id} is ${slot.shift} but the doctor works ${doctor.shift}`,
         );
       }
-      perDay.set(slot.date, (perDay.get(slot.date) ?? 0) + 1);
+      slotCountByDate.set(slot.date, (slotCountByDate.get(slot.date) ?? 0) + 1);
     }
-    if (perDay.size === 0) {
-      throw new Error(`Seed doctor ${label} has no slots, so working days cannot be derived`);
+    if (slotCountByDate.size === 0) {
+      throw new Error(`Seed doctor ${doctorLabel} has no slots, so working days cannot be derived`);
     }
-    for (const [date, count] of perDay) {
+    for (const [date, count] of slotCountByDate) {
       if (count !== slotsPerDay) {
         throw new Error(
-          `Seed doctor ${label}: ${date} has ${count} slots, expected ${slotsPerDay} for a ${doctor.shift} shift`,
+          `Seed doctor ${doctorLabel}: ${date} has ${count} slots, expected ${slotsPerDay} for a ${doctor.shift} shift`,
         );
       }
     }
 
-    const workingDays = [...new Set([...perDay.keys()].map(isoWeekday))].sort((a, b) => a - b);
+    const workingDays = [...new Set([...slotCountByDate.keys()].map(isoWeekday))].sort(
+      (left, right) => left - right,
+    );
     return {
       externalRef: doctor.id,
       fullName: doctor.name,

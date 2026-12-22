@@ -11,9 +11,9 @@ if (process.env.NODE_ENV === 'production') {
 const config = loadConfig();
 const { db, pool } = createDb(config.databaseUrl, { max: 1 });
 try {
-  await db.transaction(async (tx) => {
-    await truncateAllTables(tx);
-    await seedDatabase(tx, { now: new Date(), tz: config.clinicTimeZone });
+  await db.transaction(async (transaction) => {
+    await truncateAllTables(transaction);
+    await seedDatabase(transaction, { now: new Date(), timeZone: config.clinicTimeZone });
   });
   console.log('Database reset and re-seeded.');
 } finally {

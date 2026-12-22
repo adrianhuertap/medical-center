@@ -8,7 +8,7 @@ const config = loadConfig();
 const { db, pool } = createDb(config.databaseUrl, { max: 1 });
 try {
   const now = new Date();
-  const seeded = await seedIfEmpty(db, { now, tz: config.clinicTimeZone });
+  const seeded = await seedIfEmpty(db, { now, timeZone: config.clinicTimeZone });
   console.log(
     seeded
       ? 'Seeded demo data: 1 admin, 4 patients, 8 doctors, appointments.'

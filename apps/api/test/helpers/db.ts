@@ -42,7 +42,7 @@ export async function resetDb(db: Db): Promise<void> {
   await truncateAllTables(db);
 }
 
-function one<T>(rows: T[]): T {
+function firstRow<T>(rows: T[]): T {
   const [row] = rows;
   if (row === undefined) throw new Error('Expected the insert to return a row');
   return row;
@@ -57,7 +57,7 @@ const testPasswordHash = () => (passwordHash ??= bcrypt.hashSync('test-password'
 
 export async function createDoctor(
   db: Db,
-  o: Partial<{
+  overrides: Partial<{
     externalRef: string;
     fullName: string;
     specialty: string;
@@ -65,15 +65,15 @@ export async function createDoctor(
     workingDays: number[];
   }> = {},
 ): Promise<DoctorRow> {
-  return one(
+  return firstRow(
     await db
       .insert(doctors)
       .values({
-        externalRef: o.externalRef ?? `doc-${uniqueSuffix()}`,
-        fullName: o.fullName ?? 'Dr. Test Doctor',
-        specialty: o.specialty ?? 'Cardiology',
-        shift: o.shift ?? 'morning',
-        workingDays: o.workingDays ?? [1, 2, 3, 4, 5, 6],
+        externalRef: overrides.externalRef ?? `doc-${uniqueSuffix()}`,
+        fullName: overrides.fullName ?? 'Dr. Test Doctor',
+        specialty: overrides.specialty ?? 'Cardiology',
+        shift: overrides.shift ?? 'morning',
+        workingDays: overrides.workingDays ?? [1, 2, 3, 4, 5, 6],
       })
       .returning(),
   );
@@ -81,22 +81,22 @@ export async function createDoctor(
 
 export async function createPatientUser(
   db: Db,
-  o: Partial<{ fullName: string; email: string }> = {},
+  overrides: Partial<{ fullName: string; email: string }> = {},
 ): Promise<{ patient: PatientRow; user: UserRow }> {
   const suffix = uniqueSuffix();
-  const email = (o.email ?? `patient-${suffix}@test.local`).toLowerCase();
-  const patient = one(
+  const email = (overrides.email ?? `patient-${suffix}@test.local`).toLowerCase();
+  const patient = firstRow(
     await db
       .insert(patients)
       .values({
-        fullName: o.fullName ?? 'Test Patient',
+        fullName: overrides.fullName ?? 'Test Patient',
         email,
         phone: '+1-555-0199',
         medicalId: `MC-T${suffix}`,
       })
       .returning(),
   );
-  const user = one(
+  const user = firstRow(
     await db
       .insert(users)
       .values({ email, passwordHash: testPasswordHash(), role: 'patient', patientId: patient.id })
@@ -106,7 +106,7 @@ export async function createPatientUser(
 }
 
 export async function createAdminUser(db: Db): Promise<UserRow> {
-  return one(
+  return firstRow(
     await db
       .insert(users)
       .values({
@@ -123,18 +123,18 @@ export async function createSlot(
   db: Db,
   doctorId: string,
   startsAtIso: string,
-  tz = 'America/New_York',
+  timeZone = 'America/New_York',
 ): Promise<SlotRow> {
   const startsAt = new Date(startsAtIso);
   if (Number.isNaN(startsAt.getTime())) throw new Error(`Invalid slot start: ${startsAtIso}`);
-  return one(
+  return firstRow(
     await db
       .insert(slots)
       .values({
         doctorId,
         startsAt,
         endsAt: new Date(startsAt.getTime() + HOUR_MS),
-        localDate: toClinicDate(startsAt, tz),
+        localDate: toClinicDate(startsAt, timeZone),
       })
       .returning(),
   );
@@ -142,23 +142,23 @@ export async function createSlot(
 
 export async function insertAppointment(
   db: Db,
-  v: {
+  appointment: {
     slotId: string;
     patientId: string;
     status?: 'confirmed' | 'cancelled';
     idempotencyKey?: string;
   },
 ): Promise<AppointmentRow> {
-  const status = v.status ?? 'confirmed';
+  const status = appointment.status ?? 'confirmed';
   const cancelled = status === 'cancelled';
-  return one(
+  return firstRow(
     await db
       .insert(appointments)
       .values({
-        slotId: v.slotId,
-        patientId: v.patientId,
+        slotId: appointment.slotId,
+        patientId: appointment.patientId,
         status,
-        idempotencyKey: v.idempotencyKey ?? null,
+        idempotencyKey: appointment.idempotencyKey ?? null,
         cancelledAt: cancelled ? new Date() : null,
         cancellationReason: cancelled ? 'patient_cancelled' : null,
       })

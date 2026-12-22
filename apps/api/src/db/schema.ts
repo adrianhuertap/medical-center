@@ -53,11 +53,11 @@ export const users = pgTable(
     role: roleEnum('role').notNull(),
     patientId: uuid('patient_id').references(() => patients.id),
   },
-  (t) => [
+  (table) => [
     // A patient account always points at a patient record; an admin never does.
     check(
       CONSTRAINTS.usersRolePatient,
-      sql`(${t.role} = 'patient') = (${t.patientId} IS NOT NULL)`,
+      sql`(${table.role} = 'patient') = (${table.patientId} IS NOT NULL)`,
     ),
   ],
 );
@@ -72,11 +72,11 @@ export const doctors = pgTable(
     shift: shiftEnum('shift').notNull(),
     workingDays: smallint('working_days').array().notNull(),
   },
-  (t) => [
+  (table) => [
     // ISO weekdays Mon(1)–Sat(6) only: Sunday is impossible at the database level.
     check(
       CONSTRAINTS.doctorsWorkingDays,
-      sql`${t.workingDays} <@ ARRAY[1,2,3,4,5,6]::smallint[] AND cardinality(${t.workingDays}) > 0`,
+      sql`${table.workingDays} <@ ARRAY[1,2,3,4,5,6]::smallint[] AND cardinality(${table.workingDays}) > 0`,
     ),
   ],
 );
@@ -92,11 +92,11 @@ export const slots = pgTable(
     endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
     localDate: date('local_date', { mode: 'string' }).notNull(),
   },
-  (t) => [
+  (table) => [
     // Makes slot generation idempotent: INSERT ... ON CONFLICT (doctor_id, starts_at) DO NOTHING.
-    unique(CONSTRAINTS.slotDoctorStart).on(t.doctorId, t.startsAt),
-    index('slots_local_date_doctor_idx').on(t.localDate, t.doctorId),
-    check(CONSTRAINTS.slotsTimeOrder, sql`${t.endsAt} > ${t.startsAt}`),
+    unique(CONSTRAINTS.slotDoctorStart).on(table.doctorId, table.startsAt),
+    index('slots_local_date_doctor_idx').on(table.localDate, table.doctorId),
+    check(CONSTRAINTS.slotsTimeOrder, sql`${table.endsAt} > ${table.startsAt}`),
   ],
 );
 
@@ -112,7 +112,7 @@ export const doctorDaysOff = pgTable(
       .references(() => users.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.doctorId, t.date] })],
+  (table) => [primaryKey({ columns: [table.doctorId, table.date] })],
 );
 
 export const appointments = pgTable(
@@ -132,18 +132,18 @@ export const appointments = pgTable(
     cancelledBy: uuid('cancelled_by').references(() => users.id),
     cancellationReason: cancellationReasonEnum('cancellation_reason'),
   },
-  (t) => [
+  (table) => [
     // The double-booking guarantee: at most one confirmed appointment per slot. Cancelled rows
     // are kept as history and do not block the slot.
     uniqueIndex(CONSTRAINTS.oneConfirmedPerSlot)
-      .on(t.slotId)
+      .on(table.slotId)
       .where(sql`status = 'confirmed'`),
     // Retry safety: the same patient resending the same key is recognised as the same booking.
-    unique(CONSTRAINTS.patientIdempotencyKey).on(t.patientId, t.idempotencyKey),
-    index('appointments_patient_idx').on(t.patientId),
+    unique(CONSTRAINTS.patientIdempotencyKey).on(table.patientId, table.idempotencyKey),
+    index('appointments_patient_idx').on(table.patientId),
     check(
       CONSTRAINTS.appointmentsCancelConsistency,
-      sql`(${t.status} = 'cancelled') = (${t.cancelledAt} IS NOT NULL)`,
+      sql`(${table.status} = 'cancelled') = (${table.cancelledAt} IS NOT NULL)`,
     ),
   ],
 );

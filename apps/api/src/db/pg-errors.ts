@@ -17,14 +17,15 @@ function asPgError(value: unknown): PgErrorInfo | undefined {
  * Extracts the Postgres error code and constraint name. Drizzle wraps driver errors in its own
  * error type with the original as `cause`, so both levels are checked.
  */
-export function pgErrorOf(err: unknown): PgErrorInfo | undefined {
-  const cause = typeof err === 'object' && err !== null && 'cause' in err ? err.cause : undefined;
-  return asPgError(err) ?? asPgError(cause);
+export function pgErrorOf(error: unknown): PgErrorInfo | undefined {
+  const cause =
+    typeof error === 'object' && error !== null && 'cause' in error ? error.cause : undefined;
+  return asPgError(error) ?? asPgError(cause);
 }
 
 /** True for a unique violation, optionally only when it is on the named constraint. */
-export function isUniqueViolation(err: unknown, constraint?: string): boolean {
-  const info = pgErrorOf(err);
-  if (info?.code !== UNIQUE_VIOLATION) return false;
-  return constraint === undefined || info.constraint === constraint;
+export function isUniqueViolation(error: unknown, constraint?: string): boolean {
+  const pgError = pgErrorOf(error);
+  if (pgError?.code !== UNIQUE_VIOLATION) return false;
+  return constraint === undefined || pgError.constraint === constraint;
 }

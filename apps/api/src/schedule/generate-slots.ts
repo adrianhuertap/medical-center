@@ -30,7 +30,7 @@ export function generateSlotsForWeek(
   doctor: DoctorSchedule,
   weekStart: string,
   daysOff: ReadonlySet<string>,
-  tz: string,
+  timeZone: string,
 ): GeneratedSlot[] {
   if (isoWeekday(weekStart) !== 1) throw new Error('weekStart must be a Monday');
 
@@ -45,8 +45,8 @@ export function generateSlotsForWeek(
       slots.push({
         doctorId: doctor.id,
         localDate,
-        startsAt: clinicInstant(localDate, hour, tz),
-        endsAt: clinicInstant(localDate, hour + 1, tz),
+        startsAt: clinicInstant(localDate, hour, timeZone),
+        endsAt: clinicInstant(localDate, hour + 1, timeZone),
       });
     }
   }

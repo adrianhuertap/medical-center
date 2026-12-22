@@ -10,12 +10,12 @@ let cached: string | undefined;
  */
 export function packageRoot(): string {
   if (cached) return cached;
-  let dir = path.dirname(fileURLToPath(import.meta.url));
-  while (!existsSync(path.join(dir, 'package.json'))) {
-    const parent = path.dirname(dir);
-    if (parent === dir) throw new Error('Could not locate the API package root');
-    dir = parent;
+  let directory = path.dirname(fileURLToPath(import.meta.url));
+  while (!existsSync(path.join(directory, 'package.json'))) {
+    const parent = path.dirname(directory);
+    if (parent === directory) throw new Error('Could not locate the API package root');
+    directory = parent;
   }
-  cached = dir;
-  return dir;
+  cached = directory;
+  return directory;
 }
