@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { and, eq } from 'drizzle-orm';
 import type pg from 'pg';
 import { createDb, type Db } from '../../src/db/client';
 import {
   appointments,
+  doctorDaysOff,
   doctors,
   patients,
   slots,
@@ -40,6 +42,15 @@ export function getTestDb(): { db: Db; pool: pg.Pool } {
 
 export async function resetDb(db: Db): Promise<void> {
   await truncateAllTables(db);
+}
+
+export async function dayOffExists(db: Db, doctorId: string, date: string): Promise<boolean> {
+  const matchingDaysOff = await db.$count(
+    doctorDaysOff,
+    and(eq(doctorDaysOff.doctorId, doctorId), eq(doctorDaysOff.date, date)),
+  );
+
+  return matchingDaysOff > 0;
 }
 
 function firstRow<T>(rows: T[]): T {
