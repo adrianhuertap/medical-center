@@ -17,6 +17,7 @@ const app = await buildApp({
     port: 0,
     logLevel: 'silent',
     loginAttemptsPerMinute: 10,
+    trustProxyHops: 0,
   },
 });
 

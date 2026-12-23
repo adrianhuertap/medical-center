@@ -8,6 +8,8 @@ export interface Config {
   port: number;
   logLevel: string;
   loginAttemptsPerMinute: number;
+  /** Proxies in front of the API whose X-Forwarded-For entry is trusted (0 = none). */
+  trustProxyHops: number;
 }
 
 const DEFAULT_CORS_ORIGINS = 'http://localhost:5173,http://localhost:4173,http://localhost:5174';
@@ -44,6 +46,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     );
   }
 
+  // Only the entries added by the host's own proxies can be trusted; anything further left in
+  // X-Forwarded-For was written by the client and could be made up to dodge the rate limit.
+  const trustProxyHops = Number(env.TRUST_PROXY_HOPS ?? 0);
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
+    throw new Error(
+      `TRUST_PROXY_HOPS must be a whole number (0 or more), got: ${env.TRUST_PROXY_HOPS}`,
+    );
+  }
+
   return {
     databaseUrl: env.DATABASE_URL as string,
     jwtSecret: env.JWT_SECRET as string,
@@ -55,5 +66,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port,
     logLevel: env.LOG_LEVEL ?? 'info',
     loginAttemptsPerMinute,
+    trustProxyHops,
   };
 }

@@ -87,8 +87,10 @@ export async function buildApp({
 }: AppDependencies): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: config.logLevel, redact: ['req.headers.authorization'] },
-    // Behind the host's proxy (Render): use X-Forwarded-For so rate limits apply per client.
-    trustProxy: true,
+    // Behind the host's proxies (Render), the client address comes from X-Forwarded-For, read
+    // only as far back as those proxies (hop 0 is the one that connected to us): rate limits
+    // then apply per real client, whatever the client wrote into the header itself.
+    trustProxy: (_address, hop) => hop < config.trustProxyHops,
   });
 
   app.setValidatorCompiler(validatorCompiler);
