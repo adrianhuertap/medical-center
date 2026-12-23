@@ -1,0 +1,131 @@
+# Every push to main and every pull request runs the checks. Only a push to main that passes
+# them deploys: the web app to GitHub Pages and the API to Render (Render's own auto-deploy is
+# off, so a failing check also stops the API deploy).
+#
+# End-to-end tests (Playwright, E1–E7) are not run here. They would go in a pull-request job
+# that starts Postgres (docker compose or a service container), installs Chromium with
+# `npx playwright install --with-deps chromium` and runs `npm run test:e2e`; or in a nightly
+# job against the live deployment.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch or pull request replaces a check still running, but never
+# interrupts a deploy already under way on main.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, type-check, test and build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mc
+          POSTGRES_PASSWORD: mc
+          POSTGRES_DB: medical_center_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U mc -d medical_center_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check every workspace
+        run: npm run typecheck
+
+      - name: Backend tests (against the Postgres service)
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://mc:mc@localhost:5433/medical_center_test
+
+      - name: Build web and API
+        run: npm run build
+        env:
+          # Any address will do: this build only proves the app compiles.
+          VITE_API_BASE_URL: http://localhost:3000
+
+  deploy-web:
+    name: Deploy web to GitHub Pages
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build for GitHub Pages
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "::error::Set the repository variable API_BASE_URL to the Render service URL."
+            exit 1
+          fi
+          npm run build:pages -w @mc/web
+        env:
+          # Pages serves the site under /<repository name>/.
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  deploy-api:
+    name: Deploy API to Render
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger the Render deploy hook
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Set the repository secret RENDER_DEPLOY_HOOK_URL to the Render deploy hook."
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
