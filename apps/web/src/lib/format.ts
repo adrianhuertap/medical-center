@@ -38,3 +38,19 @@ export function clinicToday(now: Date, timeZone: string): string {
     timeZone,
   }).format(now);
 }
+
+/** "Wed, Jan 6, 2027" for a clinic-local date (YYYY-MM-DD), where space is tight. */
+export function formatShortDate(localDate: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${localDate}T00:00:00Z`));
+}
+
+/** "1 appointment", "3 appointments": a count with a regular English plural. */
+export function formatCount(count: number, noun: string): string {
+  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+}

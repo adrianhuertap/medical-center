@@ -1,7 +1,7 @@
 import type { AvailableSlotsQuery, DoctorDto } from '@mc/shared';
 import { useId } from 'react';
-import type { FormEvent } from 'react';
-import styles from './SlotFilters.module.css';
+import type { SubmitEvent } from 'react';
+import styles from '../../components/FilterBar.module.css';
 
 interface SlotFiltersProps {
   filters: AvailableSlotsQuery;
@@ -37,7 +37,7 @@ export function SlotFilters({
   }
 
   // Every change applies at once; there is nothing to submit.
-  function preventSubmit(event: FormEvent<HTMLFormElement>) {
+  function preventSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
   }
 

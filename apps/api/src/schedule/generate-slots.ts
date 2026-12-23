@@ -1,12 +1,5 @@
+import { SHIFT_HOURS, type Shift } from '@mc/shared';
 import { addDays, clinicInstant, isoWeekday } from './clinic-time';
-
-export type Shift = 'morning' | 'afternoon';
-
-/** Shift boundaries in clinic-local hours; each hour in [start, end) is one 1-hour slot. */
-export const SHIFT_HOURS: Record<Shift, { start: number; end: number }> = {
-  morning: { start: 8, end: 13 },
-  afternoon: { start: 13, end: 19 },
-};
 
 export interface DoctorSchedule {
   id: string;

@@ -1,8 +1,8 @@
+import { SHIFT_HOURS, type Shift } from '@mc/shared';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { packageRoot } from '../package-root';
 import { isoWeekday } from '../schedule/clinic-time';
-import { SHIFT_HOURS, type Shift } from '../schedule/generate-slots';
 
 /**
  * Shape of seed/medical-center-slots.json (the file provided with the brief, kept unchanged).

@@ -7,20 +7,9 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../api/client';
 import { queryKeys } from '../../api/query-keys';
+import { toSearchString } from '../../api/search-string';
 
 const BOOKING_TIMEOUT_MS = 10_000;
-
-function toSearchString(filters: AvailableSlotsQuery): string {
-  const searchParams = new URLSearchParams();
-
-  for (const [name, value] of Object.entries(filters)) {
-    if (value) searchParams.set(name, value);
-  }
-
-  const search = searchParams.toString();
-
-  return search ? `?${search}` : '';
-}
 
 /** Doctors and specialties, for the filters. */
 export function useDoctors() {

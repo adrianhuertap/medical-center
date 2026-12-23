@@ -1,3 +1,4 @@
+/* A row of three filters and a "Clear filters" button, shared by the slot and admin lists. */
 .filters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;

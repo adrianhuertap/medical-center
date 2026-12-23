@@ -1,3 +1,4 @@
+import type { Shift } from '@mc/shared';
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { and, eq } from 'drizzle-orm';
@@ -17,7 +18,6 @@ import {
   type UserRow,
 } from '../../src/db/schema';
 import { toClinicDate } from '../../src/schedule/clinic-time';
-import type { Shift } from '../../src/schedule/generate-slots';
 import { truncateAllTables } from '../../src/seed/seed';
 
 const HOUR_MS = 60 * 60 * 1000;

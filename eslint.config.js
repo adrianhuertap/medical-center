@@ -36,6 +36,8 @@ export default tseslint.config(
       ...jsxA11y.configs.recommended.rules,
       // Check ARIA roles on DOM elements only: <RequireRole role="admin"> is a user role.
       'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
+      // A wide table's scrolling region takes focus so it can be scrolled from the keyboard.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'region'] }],
     },
   },
   {

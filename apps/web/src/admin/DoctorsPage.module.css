@@ -1,0 +1,12 @@
+.intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-ink-muted);
+}
+
+.doctor {
+  white-space: nowrap;
+}
+
+.action {
+  text-align: end;
+}
