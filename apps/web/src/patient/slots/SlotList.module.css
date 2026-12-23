@@ -1,0 +1,104 @@
+.days {
+  display: grid;
+  gap: var(--space-10);
+}
+
+/* Each day starts with a heavy rule, like the day divider in a paper appointment book. */
+.dayHeading {
+  margin: 0;
+  padding-block-end: var(--space-2);
+  border-block-end: 2px solid var(--color-ink);
+  font-size: var(--text-lg);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-rule);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.slot:hover {
+  background: var(--color-ballpoint-tint);
+}
+
+.slot:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The time sits in the book's margin column, set off by a ruled line: the start time is
+   what people scan for, so it leads; the end time is a quiet second line. */
+.time {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-inline-end: 1px solid var(--color-rule);
+  white-space: nowrap;
+}
+
+.startTime {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.endTime {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.doctor {
+  display: grid;
+  padding: var(--space-2) var(--space-4);
+}
+
+.doctorName {
+  font-weight: 700;
+}
+
+.specialty {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.action {
+  padding-inline: var(--space-4);
+  color: var(--color-ballpoint);
+  font-weight: 700;
+}
+
+.slot:hover .action {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 32rem) {
+  .slot {
+    grid-template-columns: 5.75rem minmax(0, 1fr) auto;
+  }
+
+  .time {
+    padding-inline-end: var(--space-3);
+  }
+
+  .action {
+    padding-inline: var(--space-3);
+  }
+}

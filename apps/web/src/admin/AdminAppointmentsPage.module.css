@@ -1,0 +1,18 @@
+.startTime {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+.status {
+  white-space: nowrap;
+}
+
+/* A cancelled booking is struck through and faded, the way the front desk crosses it out. */
+.cancelled {
+  color: var(--color-ink-muted);
+}
+
+.cancelled .startTime {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}

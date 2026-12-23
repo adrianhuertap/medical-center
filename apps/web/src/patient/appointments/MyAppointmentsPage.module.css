@@ -1,0 +1,96 @@
+.outcome {
+  margin-block-end: var(--space-6);
+}
+
+.sections {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--color-ink);
+  list-style: none;
+}
+
+/* Same ruled rows as the slot list: time in the margin column, details beside it. */
+.item {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-block-size: 4.5rem;
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.time {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-inline-end: 1px solid var(--color-rule);
+  white-space: nowrap;
+}
+
+.startTime {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.endTime {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.details {
+  display: grid;
+  padding: var(--space-3) var(--space-4);
+}
+
+.doctor {
+  font-weight: 700;
+}
+
+.status {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.action {
+  margin-inline-end: var(--space-2);
+}
+
+/* Past visits fade back: they are a record, not something to act on. */
+.past .item {
+  color: var(--color-ink-muted);
+}
+
+/* A cancelled booking is struck through, the way the front desk crosses it out in the book. */
+.cancelled .startTime {
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 36rem) {
+  .item {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+  }
+
+  .time {
+    padding-inline-end: var(--space-3);
+  }
+
+  .upcoming .time {
+    grid-row: span 2;
+  }
+
+  /* The cancel button drops under the details on narrow screens. */
+  .action {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0 0 var(--space-3) var(--space-4);
+  }
+}

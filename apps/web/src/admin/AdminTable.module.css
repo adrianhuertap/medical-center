@@ -1,0 +1,60 @@
+.scroll {
+  /* Positioned, so visually hidden (absolutely positioned) text in a far column is clipped
+     with the rest of the table instead of widening the whole page. */
+  position: relative;
+  overflow-x: auto;
+}
+
+/* Ruled like the appointment book: an ink line under the headings, a faint rule under each
+   row, and the first column set off by a vertical margin rule. */
+.table {
+  inline-size: 100%;
+  min-inline-size: 42rem;
+  border-collapse: collapse;
+}
+
+.caption {
+  padding-block-end: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.table thead th {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 2px solid var(--color-ink);
+  font-size: var(--text-sm);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+/* Row headers read as the row's name, left-aligned like the cells beside them. */
+.table tbody th {
+  text-align: start;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: var(--space-2);
+  border-inline-end: 1px solid var(--color-rule);
+}
+
+/* A cell's main line, and the smaller lines under it (specialty, contact details). */
+.primary {
+  display: block;
+  font-weight: 700;
+}
+
+.secondary {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}

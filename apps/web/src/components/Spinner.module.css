@@ -1,0 +1,33 @@
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  color: var(--color-ink-muted);
+}
+
+.ring {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 3px solid var(--color-rule);
+  border-block-start-color: var(--color-ballpoint);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.label {
+  font-size: var(--text-sm);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Without motion the ring stops; the label still says what is happening. */
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}

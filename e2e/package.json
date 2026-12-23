@@ -1,0 +1,17 @@
+{
+  "name": "@mc/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@mc/shared": "*",
+    "@playwright/test": "^1.66.1",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.12",
+    "luxon": "^3.7.2"
+  }
+}
