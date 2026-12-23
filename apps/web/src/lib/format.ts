@@ -54,3 +54,5 @@ export function formatShortDate(localDate: string): string {
 export function formatCount(count: number, noun: string): string {
   return `${count} ${count === 1 ? noun : `${noun}s`}`;
 }
+
+const deliberatelyUnused = 1;
